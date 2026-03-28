@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Roy Classes — Focused Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d0d0d;
+    --bg2: #111111;
+    --bg3: #161616;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e4dc;
+    --muted: #7a7570;
+    --accent: #c8a96e;
+    --accent-dim: rgba(200,169,110,0.12);
+    --white: #f5f0e8;
+    --radius: 4px;
+    --radius-lg: 12px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 60px;
+    border-bottom: 1px solid transparent;
+    transition: background 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(13,13,13,0.88);
+    border-color: var(--border);
+    backdrop-filter: blur(16px);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--white);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.25s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 60px 90px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 80% 20%, rgba(200,169,110,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 10% 80%, rgba(200,169,110,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-line {
+    width: 1px; height: 120px;
+    background: linear-gradient(to bottom, transparent, var(--accent));
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.2s forwards;
+  }
+  .hero-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.4s forwards;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--white);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.55s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-sub {
+    font-size: 1.05rem;
+    font-weight: 300;
+    color: var(--muted);
+    max-width: 460px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.7s forwards;
+  }
+  .hero-actions {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.85s forwards;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 14px 30px;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s ease;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0d0d0d;
+  }
+  .btn-primary:hover {
+    background: #d4b87a;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(200,169,110,0.25);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover {
+    border-color: rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.04);
+    transform: translateY(-1px);
+  }
+  .btn svg { width: 16px; height: 16px; }
+
+  .hero-scroll {
+    position: absolute; right: 60px; bottom: 90px;
+    writing-mode: vertical-rl;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0;
+    animation: fadeUp 1s ease 1s forwards;
+  }
+  .hero-scroll::after {
+    content: '';
+    display: block;
+    width: 1px; height: 48px;
+    background: var(--muted);
+  }
+
+  /* ─── SECTION BASE ─── */
+  section { padding: 120px 60px; }
+
+  .section-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: block;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+  .section-title em { font-style: italic; color: var(--accent); }
+
+  .divider {
+    width: 40px; height: 1px;
+    background: var(--accent);
+    margin-bottom: 28px;
+    opacity: 0.6;
+  }
+
+  /* ─── ABOUT ─── */
+  #about { background: var(--bg2); }
+  .about-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 100px;
+    align-items: start;
+  }
+  .about-left { position: sticky; top: 140px; }
+  .about-body {
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+  .about-body p { margin-bottom: 20px; }
+  .about-body p:last-child { margin-bottom: 0; }
+  .about-body strong { color: var(--text); font-weight: 400; }
+  .about-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+    background: var(--border);
+    margin-top: 56px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .stat {
+    background: var(--bg2);
+    padding: 32px 28px;
+    transition: background 0.25s;
+  }
+  .stat:hover { background: var(--bg3); }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem;
+    font-weight: 300;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ─── PROGRAMS ─── */
+  #programs { background: var(--bg); }
+  .programs-inner { max-width: 1100px; margin: 0 auto; }
+  .programs-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 60px;
+  }
+  .programs-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .program-card {
+    background: var(--bg);
+    padding: 48px 36px;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .program-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(to right, var(--accent), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .program-card:hover { background: var(--bg3); }
+  .program-card:hover::before { transform: scaleX(1); }
+  .program-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem;
+    color: rgba(200,169,110,0.12);
+    line-height: 1;
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+  .program-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.65rem;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+  .program-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 32px;
+  }
+  .program-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(200,169,110,0.25);
+    padding: 5px 12px;
+    border-radius: 2px;
+  }
+
+  /* ─── RESULTS ─── */
+  #results {
+    background: var(--bg2);
+    text-align: center;
+  }
+  .results-inner { max-width: 860px; margin: 0 auto; }
+  .results-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--white);
+    line-height: 1.5;
+    margin-bottom: 40px;
+  }
+  .results-quote em { color: var(--accent); font-style: normal; }
+  .results-metrics {
+    display: flex; justify-content: center; gap: 72px;
+    flex-wrap: wrap;
+    margin-top: 60px;
+    padding-top: 56px;
+    border-top: 1px solid var(--border);
+  }
+  .metric-item { text-align: center; }
+  .metric-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.2rem;
+    font-weight: 300;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .metric-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ─── CTA ─── */
+  #cta {
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(200,169,110,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-inner {
+    max-width: 720px;
+    position: relative; z-index: 1;
+  }
+  .cta-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--accent);
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 32px;
+    font-weight: 500;
+  }
+  .cta-desc {
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 440px;
+    margin-bottom: 44px;
+    line-height: 1.8;
+  }
+  .cta-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--bg2);
+    padding: 60px;
+    border-top: 1px solid var(--border);
+  }
+  .footer-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    flex-wrap: wrap; gap: 32px;
+  }
+  .footer-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: var(--white);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .footer-tagline {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .footer-contact { text-align: right; }
+  .footer-contact a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.88rem;
+    transition: color 0.2s;
+    margin-bottom: 6px;
+  }
+  .footer-contact a:hover { color: var(--text); }
+  .footer-bottom {
+    max-width: 1100px; margin: 40px auto 0;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .footer-copy {
+    font-size: 0.72rem;
+    color: #4a4540;
+    letter-spacing: 0.06em;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    #hero { padding: 0 24px 72px; }
+    .hero-scroll { display: none; }
+    section { padding: 80px 24px; }
+    .about-inner { grid-template-columns: 1fr; gap: 48px; }
+    .about-left { position: static; }
+    .about-stats { grid-template-columns: 1fr 1fr; }
+    .programs-header { flex-direction: column; align-items: flex-start; gap: 24px; }
+    .programs-grid { grid-template-columns: 1fr; }
+    .results-metrics { gap: 40px; }
+    footer { padding: 44px 24px; }
+    .footer-inner { flex-direction: column; align-items: flex-start; }
+    .footer-contact { text-align: left; }
+    .footer-bottom { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 600px) {
+    .about-stats { grid-template-columns: 1fr; }
+    .results-metrics { flex-direction: column; gap: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Roy Classes</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#cta">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line"></div>
+  <span class="hero-label">Surat · Est. 2018 · Classes IX – XII &amp; Competitive</span>
+  <h1 class="hero-title">Roy<br><em>Classes</em></h1>
+  <p class="hero-sub">Focused learning for better results — where clarity meets commitment.</p>
+  <div class="hero-actions">
+    <a href="tel:+919999999999" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.18 19.79 19.79 0 01.07 4.6 2 2 0 012.06 2.42l3-.04a2 2 0 011.72 1.36l.94 2.86a2 2 0 01-.45 2.1L6.04 9.9a16 16 0 006.06 6.06l1.16-1.23a2 2 0 012.1-.45l2.86.94a2 2 0 011.36 1.72z"/></svg>
+      Call Us
+    </a>
+    <a href="https://wa.me/919999999999?text=Hello%2C%20I%20want%20to%20enquire%20about%20Roy%20Classes" target="_blank" class="btn btn-ghost">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.115.549 4.101 1.514 5.83L.054 23.1a.75.75 0 00.918.905l5.373-1.432A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.74 9.74 0 01-4.97-1.36l-.356-.212-3.69.983.994-3.607-.231-.371A9.75 9.75 0 1112 21.75z"/></svg>
+      WhatsApp Enquiry
+    </a>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-left reveal">
+      <span class="section-tag">About</span>
+      <h2 class="section-title">Built for students who are <em>serious</em></h2>
+      <div class="divider"></div>
+    </div>
+    <div>
+      <div class="about-body reveal">
+        <p>At Roy Classes, we believe every student is capable of more — they just need the right structure, the right guidance, and an environment that takes learning seriously.</p>
+        <p>We work with students from Class IX through XII alongside competitive exam aspirants, offering <strong>focused, personalised academic support</strong> that goes beyond rote practice. Our approach is built on genuine understanding of concepts and consistent revision — not shortcuts.</p>
+        <p>Small batches, dedicated faculty, and a no-distraction learning culture have made Roy Classes a trusted name among families in Surat who expect real results.</p>
+      </div>
+      <div class="about-stats reveal">
+        <div class="stat">
+          <div class="stat-num">6+</div>
+          <div class="stat-label">Years of Coaching</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">500+</div>
+          <div class="stat-label">Students Taught</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">90%</div>
+          <div class="stat-label">Students Improved</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">15</div>
+          <div class="stat-label">Max Batch Size</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="programs-inner">
+    <div class="programs-header reveal">
+      <div>
+        <span class="section-tag">Programs</span>
+        <h2 class="section-title">What we <em>offer</em></h2>
+      </div>
+      <a href="https://wa.me/919999999999?text=I%20want%20to%20know%20more%20about%20programs" target="_blank" class="btn btn-ghost" style="white-space:nowrap;">Enquire Now</a>
+    </div>
+    <div class="programs-grid">
+      <div class="program-card reveal">
+        <div class="program-num">01</div>
+        <h3 class="program-title">Foundation</h3>
+        <p class="program-desc">Comprehensive support for Class IX &amp; X students — covering core concepts in Maths and Science with exam-focused practice and consistent revision cycles.</p>
+        <div class="program-tags">
+          <span class="tag">Class IX–X</span>
+          <span class="tag">Maths</span>
+          <span class="tag">Science</span>
+        </div>
+      </div>
+      <div class="program-card reveal">
+        <div class="program-num">02</div>
+        <h3 class="program-title">Board Preparation</h3>
+        <p class="program-desc">Targeted coaching for Class XI &amp; XII board exams. Deep focus on syllabus coverage, PYQ analysis, and high-scoring answer writing strategies.</p>
+        <div class="program-tags">
+          <span class="tag">Class XI–XII</span>
+          <span class="tag">GSEB / CBSE</span>
+          <span class="tag">PCM / PCB</span>
+        </div>
+      </div>
+      <div class="program-card reveal">
+        <div class="program-num">03</div>
+        <h3 class="program-title">JEE / NEET</h3>
+        <p class="program-desc">Structured preparation for engineering and medical entrance exams — concept clarity, chapter-wise tests, full-length mocks, and ongoing performance reviews.</p>
+        <div class="program-tags">
+          <span class="tag">JEE Mains</span>
+          <span class="tag">NEET</span>
+          <span class="tag">Mock Series</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results">
+  <div class="results-inner">
+    <span class="section-tag reveal">Results</span>
+    <p class="results-quote reveal">
+      "Year after year, our students consistently improve — not by chance, but by <em>design</em>."
+    </p>
+    <p class="about-body reveal" style="max-width:560px; margin:0 auto; text-align:center; font-size:0.95rem; color: var(--muted); line-height:1.9;">
+      We don't believe in one-off toppers. Our systems are built to raise the performance of every student who commits to the process — across boards, entrance exams, and beyond.
+    </p>
+    <div class="results-metrics">
+      <div class="metric-item reveal">
+        <div class="metric-num">90%</div>
+        <div class="metric-label">Students Score Above 80%</div>
+      </div>
+      <div class="metric-item reveal">
+        <div class="metric-num">3×</div>
+        <div class="metric-label">Avg. Improvement in Marks</div>
+      </div>
+      <div class="metric-item reveal">
+        <div class="metric-num">100%</div>
+        <div class="metric-label">Personalised Attention</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-glow"></div>
+  <div class="cta-inner">
+    <div class="cta-badge reveal">Admissions Open · 2025–26</div>
+    <h2 class="section-title reveal">Ready to take the<br><em>next step?</em></h2>
+    <p class="cta-desc reveal">Limited seats per batch. Reach out on WhatsApp for batch schedules, demo class details, and fee information.</p>
+    <div class="cta-actions reveal">
+      <a href="https://wa.me/919999999999?text=I%20want%20to%20enquire%20about%20admissions%20at%20Roy%20Classes" target="_blank" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.115.549 4.101 1.514 5.83L.054 23.1a.75.75 0 00.918.905l5.373-1.432A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.74 9.74 0 01-4.97-1.36l-.356-.212-3.69.983.994-3.607-.231-.371A9.75 9.75 0 1112 21.75z"/></svg>
+        WhatsApp Us
+      </a>
+      <a href="tel:+919999999999" class="btn btn-ghost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.18 19.79 19.79 0 01.07 4.6 2 2 0 012.06 2.42l3-.04a2 2 0 011.72 1.36l.94 2.86a2 2 0 01-.45 2.1L6.04 9.9a16 16 0 006.06 6.06l1.16-1.23a2 2 0 012.1-.45l2.86.94a2 2 0 011.36 1.72z"/></svg>
+        Call Directly
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">Roy Classes</div>
+      <div class="footer-tagline">Focused Learning · Surat, Gujarat</div>
+    </div>
+    <div class="footer-contact">
+      <a href="tel:+919999999999">+91 99999 99999</a>
+      <a href="mailto:royclasses@email.com">royclasses@email.com</a>
+      <a href="#">Surat, Gujarat — 395001</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Roy Classes. All rights reserved.</span>
+    <span class="footer-copy">Designed for excellence.</span>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        // stagger siblings
+        const siblings = [...e.target.parentElement.querySelectorAll('.reveal')];
+        const idx = siblings.indexOf(e.target);
+        setTimeout(() => e.target.classList.add('visible'), idx * 90);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
